@@ -20,9 +20,12 @@
 		<div class="col-lg-2">
 		<h1 class="my-4"></h1>
 			<div class="nav flex-column nav-pills" id="v-pills-tab" role="tablist" aria-orientation="vertical">
-			  <a class="nav-link active" id="v-pills-item-tab" data-toggle="pill" href="#v-pills-item" role="tab" aria-controls="v-pills-item" aria-selected="true">Item</a>
+			  <!-- MANAGE CATEGORIES: new menu link, placed before Item (categories are set up before items) -->
+			  <a class="nav-link active" id="v-pills-category-tab" data-toggle="pill" href="#v-pills-category" role="tab" aria-controls="v-pills-category" aria-selected="true">Category</a>
+			  <a class="nav-link" id="v-pills-item-tab" data-toggle="pill" href="#v-pills-item" role="tab" aria-controls="v-pills-item" aria-selected="false">Item</a>
 			  <a class="nav-link" id="v-pills-purchase-tab" data-toggle="pill" href="#v-pills-purchase" role="tab" aria-controls="v-pills-purchase" aria-selected="false">Purchase</a>
 			  <a class="nav-link" id="v-pills-vendor-tab" data-toggle="pill" href="#v-pills-vendor" role="tab" aria-controls="v-pills-vendor" aria-selected="false">Vendor</a>
+			  <a class="nav-link" href="branches.php">Branch Management</a>
 			  <a class="nav-link" id="v-pills-sale-tab" data-toggle="pill" href="#v-pills-sale" role="tab" aria-controls="v-pills-sale" aria-selected="false">Sale</a>
 			  <a class="nav-link" id="v-pills-customer-tab" data-toggle="pill" href="#v-pills-customer" role="tab" aria-controls="v-pills-customer" aria-selected="false">Customer</a>
 			  <a class="nav-link" id="v-pills-search-tab" data-toggle="pill" href="#v-pills-search" role="tab" aria-controls="v-pills-search" aria-selected="false">Search</a>
@@ -31,7 +34,53 @@
 		</div>
 		 <div class="col-lg-10">
 			<div class="tab-content" id="v-pills-tabContent">
-			  <div class="tab-pane fade show active" id="v-pills-item" role="tabpanel" aria-labelledby="v-pills-item-tab">
+			  <!-- =====================================
+			       MANAGE CATEGORIES: Category tab
+			  ====================================== -->
+			  <div class="tab-pane fade show active" id="v-pills-category" role="tabpanel" aria-labelledby="v-pills-category-tab">
+				<div class="card card-outline-secondary my-4">
+				  <div class="card-header">Category Details</div>
+				  <div class="card-body">
+					<!-- Div to show the ajax message from validations/db submission -->
+					<div id="categoryDetailsMessage"></div>
+					<form>
+					  <div class="form-row">
+						<div class="form-group col-md-6">
+						  <label for="categoryDetailsCategoryName">Category Name<span class="requiredIcon">*</span></label>
+						  <input type="text" class="form-control" id="categoryDetailsCategoryName" name="categoryDetailsCategoryName" maxlength="100" autocomplete="off">
+						</div>
+						<div class="form-group col-md-2">
+						  <label for="categoryDetailsStatus">Status</label>
+						  <select id="categoryDetailsStatus" name="categoryDetailsStatus" class="form-control chosenSelect">
+							<?php include('inc/statusList.html'); ?>
+						  </select>
+						</div>
+						<div class="form-group col-md-3">
+						  <label for="categoryDetailsCategoryID">Category ID</label>
+						  <input type="text" class="form-control invTooltip" id="categoryDetailsCategoryID" name="categoryDetailsCategoryID" title="This will be auto-generated when you add a new category. To edit one, type its ID or name here, or click it in the table below." autocomplete="off">
+						  <div id="categoryDetailsCategoryIDSuggestionsDiv" class="customListDivWidth"></div>
+						</div>
+					  </div>
+					  <div class="form-group">
+						<label for="categoryDetailsDescription">Description</label>
+						<textarea rows="3" class="form-control" id="categoryDetailsDescription" name="categoryDetailsDescription"></textarea>
+					  </div>
+					  <button type="button" id="addCategory" class="btn btn-success">Add Category</button>
+					  <button type="button" id="updateCategoryDetailsButton" class="btn btn-primary">Update</button>
+					  <button type="button" id="deleteCategoryButton" class="btn btn-danger">Delete</button>
+					  <button type="reset" id="categoryClear" class="btn">Clear</button>
+					</form>
+				  </div>
+				</div>
+				<div class="card card-outline-secondary my-4">
+				  <div class="card-header">All Categories <small class="text-muted">(click a row to edit it)</small></div>
+				  <div class="card-body">
+					<div class="table-responsive" id="categoryDetailsTableDiv"></div>
+				  </div>
+				</div>
+			  </div>
+
+			  <div class="tab-pane fade" id="v-pills-item" role="tabpanel" aria-labelledby="v-pills-item-tab">
 				<div class="card card-outline-secondary my-4">
 				  <div class="card-header">Item Details</div>
 				  <div class="card-body">
@@ -72,6 +121,13 @@
 									<label for="itemDetailsStatus">Status</label>
 									<select id="itemDetailsStatus" name="itemDetailsStatus" class="form-control chosenSelect">
 										<?php include('inc/statusList.html'); ?>
+									</select>
+								  </div>
+								  <!-- MANAGE CATEGORIES: choose the item's category -->
+								  <div class="form-group col-md-4">
+									<label for="itemDetailsCategory">Category</label>
+									<select id="itemDetailsCategory" name="itemDetailsCategory" class="form-control chosenSelect">
+										<?php require('model/category/getCategoryNames.php'); ?>
 									</select>
 								  </div>
 							  </div>
@@ -140,9 +196,10 @@
 							</form>
 						</div>
 					</div>
-				  </div> 
+				  </div>
 				</div>
 			  </div>
+
 			  <div class="tab-pane fade" id="v-pills-purchase" role="tabpanel" aria-labelledby="v-pills-purchase-tab">
 				<div class="card card-outline-secondary my-4">
 				  <div class="card-header">Purchase Details</div>
@@ -182,6 +239,22 @@
 								?>
 							</select>
 						  </div>
+						<!-- Vendor Branch Selection -->
+<div class="form-group col-md-4">
+    <label for="purchaseDetailsBranchID">
+        Vendor Branch
+    </label>
+
+    <select id="purchaseDetailsBranchID"
+            name="purchaseDetailsBranchID"
+            class="form-control">
+
+        <option value="">
+            -- Select Vendor Branch --
+        </option>
+
+    </select>
+</div>
 					  </div>
 					  <div class="form-row">
 						<div class="form-group col-md-2">
@@ -348,6 +421,14 @@
 					</form>
 				  </div> 
 				</div>
+				<iframe
+    src="model/sale/salesAnalyticsPanel.php"
+    width="100%"
+    height="650"
+    style="border: none;"
+    loading="lazy"
+    title="Sales Analytics">
+</iframe>
 			  </div>
 			  <div class="tab-pane fade" id="v-pills-customer" role="tabpanel" aria-labelledby="v-pills-customer-tab">
 				<div class="card card-outline-secondary my-4">
@@ -561,5 +642,118 @@
 <?php
 	require 'inc/footer.php';
 ?>
-  </body>
+	<!-- MANAGE CATEGORIES: script for the Category tab -->
+	<script src="assets/js/category.js"></script>
+	<!-- BRANCH MANAGEMENT (Haz): load the branches of the chosen vendor in the Purchase form -->
+<script>
+
+$(document).ready(function () {
+
+    let branchRequest = null;
+
+    function loadVendorBranches(selectedBranchID = '') {
+
+        let vendorID = $('#purchaseDetailsVendorName')
+            .find(':selected')
+            .attr('data-vendor-id');
+
+        let branchDropdown = $('#purchaseDetailsBranchID');
+
+        if (branchRequest) {
+            branchRequest.abort();
+        }
+
+        branchDropdown.empty();
+
+        branchDropdown.append(
+            new Option('-- Select Vendor Branch --', '')
+        );
+
+        if (!vendorID) {
+            return;
+        }
+
+        branchDropdown.prop('disabled', true);
+
+        branchRequest = $.ajax({
+
+            url: 'model/vendor/getVendorBranches.php',
+
+            type: 'GET',
+
+            data: {
+                vendorID: vendorID
+            },
+
+            dataType: 'json',
+
+            success: function (branches) {
+
+                if (branches.length === 0) {
+
+                    branchDropdown.empty();
+
+                    branchDropdown.append(
+                        new Option('No active branches', '')
+                    );
+
+                } else {
+
+                    $.each(branches, function (index, branch) {
+
+                        branchDropdown.append(
+                            new Option(
+                                branch.branch_name,
+                                branch.branch_id
+                            )
+                        );
+
+                    });
+
+                }
+                if (selectedBranchID !== null && selectedBranchID !== undefined) {
+                branchDropdown.val(String(selectedBranchID));
+                }
+                branchDropdown.prop('disabled', false);
+            },
+
+            error: function (xhr, status) {
+
+                if (status === 'abort') {
+                    return;
+                }
+
+                branchDropdown.empty();
+
+                branchDropdown.append(
+                    new Option('Unable to load branches', '')
+                );
+
+                branchDropdown.prop('disabled', false);
+            }
+
+        });
+
+    }
+
+    $('#purchaseDetailsVendorName').on('change', function (event, selectedBranchID) {
+
+    loadVendorBranches(selectedBranchID ?? '');
+
+    });
+
+    $('#purchaseDetailsVendorName')
+        .closest('form')
+        .on('reset', function () {
+
+            setTimeout(loadVendorBranches, 0);
+
+        });
+
+    loadVendorBranches();
+
+});
+
+</script>
+</body>
 </html>

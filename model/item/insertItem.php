@@ -15,12 +15,14 @@
 		$unitPrice = htmlentities($_POST['itemDetailsUnitPrice']);
 		$status = htmlentities($_POST['itemDetailsStatus']);
 		$description = htmlentities($_POST['itemDetailsDescription']);
-		
+		$categoryID = trim($_POST['itemDetailsCategory'] ?? ''); // MANAGE CATEGORIES
+
 		// Check if mandatory fields are not empty
 		if(!empty($itemNumber) && !empty($itemName) && isset($quantity) && isset($unitPrice)){
-			
+
 			// Sanitize item number
-			$itemNumber = filter_var($itemNumber, FILTER_SANITIZE_STRING);
+			// (strip_tags replaces FILTER_SANITIZE_STRING, which is deprecated in PHP 8.1+)
+			$itemNumber = strip_tags($itemNumber);
 			
 			// Validate item quantity. It has to be a number
 			if(filter_var($quantity, FILTER_VALIDATE_INT) === 0 || filter_var($quantity, FILTER_VALIDATE_INT)){
@@ -48,7 +50,20 @@
 					exit();
 				}
 			}
-			
+
+			// MANAGE CATEGORIES: check the chosen category (empty = no category)
+			if($categoryID == ''){
+				$categoryID = null;
+			} else {
+				$categoryCheckSql = 'SELECT categoryID FROM category WHERE categoryID = :categoryID';
+				$categoryCheckStatement = $conn->prepare($categoryCheckSql);
+				$categoryCheckStatement->execute(['categoryID' => $categoryID]);
+				if($categoryCheckStatement->fetch(PDO::FETCH_ASSOC) === false){
+					echo '<div class="alert alert-danger"><button type="button" class="close" data-dismiss="alert">&times;</button>The selected category does not exist. Please choose another category.</div>';
+					exit();
+				}
+			}
+
 			// Create image folder for uploading images
 			$itemImageFolder = $baseImageFolder . $itemNumber;
 			if(is_dir($itemImageFolder)){
@@ -70,9 +85,10 @@
 			} else {
 				// Item does not exist, therefore, you can add it to DB as a new item
 				// Start the insert process
-				$insertItemSql = 'INSERT INTO item(itemNumber, itemName, discount, stock, unitPrice, status, description) VALUES(:itemNumber, :itemName, :discount, :stock, :unitPrice, :status, :description)';
+				// MANAGE CATEGORIES: categoryID is saved together with the item
+				$insertItemSql = 'INSERT INTO item(itemNumber, itemName, categoryID, discount, stock, unitPrice, status, description) VALUES(:itemNumber, :itemName, :categoryID, :discount, :stock, :unitPrice, :status, :description)';
 				$insertItemStatement = $conn->prepare($insertItemSql);
-				$insertItemStatement->execute(['itemNumber' => $itemNumber, 'itemName' => $itemName, 'discount' => $discount, 'stock' => $quantity, 'unitPrice' => $unitPrice, 'status' => $status, 'description' => $description]);
+				$insertItemStatement->execute(['itemNumber' => $itemNumber, 'itemName' => $itemName, 'categoryID' => $categoryID, 'discount' => $discount, 'stock' => $quantity, 'unitPrice' => $unitPrice, 'status' => $status, 'description' => $description]);
 				echo '<div class="alert alert-success"><button type="button" class="close" data-dismiss="alert">&times;</button>Item added to database.</div>';
 				exit();
 			}

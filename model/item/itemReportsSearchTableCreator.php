@@ -2,7 +2,7 @@
 	require_once('../../inc/config/constants.php');
 	require_once('../../inc/config/db.php');
 	
-	$itemDetailsSearchSql = 'SELECT * FROM item';
+	$itemDetailsSearchSql = 'SELECT item.*, category.categoryName FROM item LEFT JOIN category ON item.categoryID = category.categoryID'; // MANAGE CATEGORIES: also get the category name
 	$itemDetailsSearchStatement = $conn->prepare($itemDetailsSearchSql);
 	$itemDetailsSearchStatement->execute();
 
@@ -12,6 +12,7 @@
 						<th>Product ID</th>
 						<th>Item Number</th>
 						<th>Item Name</th>
+						<th>Category</th>
 						<th>Discount %</th>
 						<th>Stock</th>
 						<th>Unit Price</th>
@@ -28,6 +29,7 @@
 						'<td>' . $row['itemNumber'] . '</td>' .
 						//'<td>' . $row['itemName'] . '</td>' .
 						'<td><a href="#" class="itemDetailsHover" data-toggle="popover" id="' . $row['productID'] . '">' . $row['itemName'] . '</a></td>' .
+						'<td>' . ($row['categoryName'] === null ? 'Uncategorised' : htmlspecialchars($row['categoryName'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8')) . '</td>' . // MANAGE CATEGORIES
 						'<td>' . $row['discount'] . '</td>' .
 						'<td>' . $row['stock'] . '</td>' .
 						'<td>' . $row['unitPrice'] . '</td>' .
@@ -39,18 +41,6 @@
 	$itemDetailsSearchStatement->closeCursor();
 	
 	$output .= '</tbody>
-					<tfoot>
-						<tr>
-							<th>Product ID</th>
-							<th>Item Number</th>
-							<th>Item Name</th>
-							<th>Discount %</th>
-							<th>Stock</th>
-							<th>Unit Price</th>
-							<th>Status</th>
-							<th>Description</th>
-						</tr>
-					</tfoot>
 				</table>';
 	echo $output;
 ?>
