@@ -12,15 +12,17 @@
 		$itemDetailsUnitPrice = htmlentities($_POST['itemDetailsUnitPrice']);
 		$status = htmlentities($_POST['itemDetailsStatus']);
 		$description = htmlentities($_POST['itemDetailsDescription']);
-		
+		$categoryID = trim($_POST['itemDetailsCategory'] ?? ''); // MANAGE CATEGORIES
+
 		$initialStock = 0;
 		$newStock = 0;
-		
+
 		// Check if mandatory fields are not empty
 		if(!empty($itemNumber) && !empty($itemName) && isset($itemDetailsQuantity) && isset($itemDetailsUnitPrice)){
-			
+
 			// Sanitize item number
-			$itemNumber = filter_var($itemNumber, FILTER_SANITIZE_STRING);
+			// (strip_tags replaces FILTER_SANITIZE_STRING, which is deprecated in PHP 8.1+)
+			$itemNumber = strip_tags($itemNumber);
 			
 			// Validate item quantity. It has to be a number
 			if(filter_var($itemDetailsQuantity, FILTER_VALIDATE_INT) === 0 || filter_var($itemDetailsQuantity, FILTER_VALIDATE_INT)){
@@ -54,7 +56,22 @@
 					exit();
 				}
 			}
-			
+
+			// MANAGE CATEGORIES: check the chosen category (empty = no category)
+			if($categoryID == ''){
+				$categoryID = null;
+			} else {
+				$categoryCheckSql = 'SELECT categoryID FROM category WHERE categoryID = :categoryID';
+				$categoryCheckStatement = $conn->prepare($categoryCheckSql);
+				$categoryCheckStatement->execute(['categoryID' => $categoryID]);
+				if($categoryCheckStatement->fetch(PDO::FETCH_ASSOC) === false){
+					$errorAlert = '<div class="alert alert-danger"><button type="button" class="close" data-dismiss="alert">&times;</button>The selected category does not exist. Please choose another category.</div>';
+					$data = ['alertMessage' => $errorAlert];
+					echo json_encode($data);
+					exit();
+				}
+			}
+
 			// Calculate the stock
 			$stockSelectSql = 'SELECT stock FROM item WHERE itemNumber = :itemNumber';
 			$stockSelectStatement = $conn->prepare($stockSelectSql);
@@ -72,9 +89,10 @@
 			}
 		
 			// Construct the UPDATE query
-			$updateItemDetailsSql = 'UPDATE item SET itemName = :itemName, discount = :discount, stock = :stock, unitPrice = :unitPrice, status = :status, description = :description WHERE itemNumber = :itemNumber';
+			// MANAGE CATEGORIES: categoryID is updated together with the item
+			$updateItemDetailsSql = 'UPDATE item SET itemName = :itemName, categoryID = :categoryID, discount = :discount, stock = :stock, unitPrice = :unitPrice, status = :status, description = :description WHERE itemNumber = :itemNumber';
 			$updateItemDetailsStatement = $conn->prepare($updateItemDetailsSql);
-			$updateItemDetailsStatement->execute(['itemName' => $itemName, 'discount' => $discount, 'stock' => $newStock, 'unitPrice' => $itemDetailsUnitPrice, 'status' => $status, 'description' => $description, 'itemNumber' => $itemNumber]);
+			$updateItemDetailsStatement->execute(['itemName' => $itemName, 'categoryID' => $categoryID, 'discount' => $discount, 'stock' => $newStock, 'unitPrice' => $itemDetailsUnitPrice, 'status' => $status, 'description' => $description, 'itemNumber' => $itemNumber]);
 			
 			// UPDATE item name in sale table
 			$updateItemInSaleTableSql = 'UPDATE sale SET itemName = :itemName WHERE itemNumber = :itemNumber';
