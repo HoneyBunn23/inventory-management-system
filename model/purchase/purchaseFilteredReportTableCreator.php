@@ -10,7 +10,14 @@
 		$startDate = htmlentities($_POST['startDate']);
 		$endDate = htmlentities($_POST['endDate']);
 		
-		$purchaseFilteredReportSql = 'SELECT * FROM purchase WHERE purchaseDate BETWEEN :startDate AND :endDate';
+		$purchaseFilteredReportSql = 'SELECT
+    purchase.*,
+    branches.branch_name AS vendorBranch
+    FROM purchase
+    LEFT JOIN branches
+    ON purchase.branch_id = branches.branch_id
+    WHERE purchase.purchaseDate
+    BETWEEN :startDate AND :endDate';
 		$purchaseFilteredReportStatement = $conn->prepare($purchaseFilteredReportSql);
 		$purchaseFilteredReportStatement->execute(['startDate' => $startDate, 'endDate' => $endDate]);
 
@@ -23,6 +30,7 @@
 							<th>Item Name</th>
 							<th>Vendor Name</th>
 							<th>Vendor ID</th>
+							<th>Vendor Branch</th>
 							<th>Quantity</th>
 							<th>Unit Price</th>
 							<th>Total Price</th>
@@ -43,6 +51,7 @@
 							'<td>' . $row['itemName'] . '</td>' .
 							'<td>' . $row['vendorName'] . '</td>' .
 							'<td>' . $row['vendorID'] . '</td>' .
+							'<td>' . htmlspecialchars($row['vendorBranch'] ?? 'Not Assigned', ENT_QUOTES, 'UTF-8') . '</td>' .
 							'<td>' . $row['quantity'] . '</td>' .
 							'<td>' . $row['unitPrice'] . '</td>' .
 							'<td>' . $totalPrice . '</td>' .
@@ -53,18 +62,19 @@
 		
 		$output .= '</tbody>
 						<tfoot>
-							<tr>
-								<th>Total</th>
-								<th></th>
-								<th></th>
-								<th></th>
-								<th></th>
-								<th></th>
-								<th></th>
-								<th></th>
-								<th></th>
-							</tr>
-						</tfoot>
+    <tr>
+        <th>Total</th>
+        <th></th>
+        <th></th>
+        <th></th>
+        <th></th>
+        <th></th>
+        <th></th>
+        <th></th>
+        <th></th>
+        <th></th>
+    </tr>
+</tfoot>
 					</table>';
 		echo $output;
 	}

@@ -537,58 +537,68 @@ function reportsPurchaseTableCreator(tableContainerDiv, tableCreatorFileUrl, tab
 							i : 0;
 				};
 	 
-				// Quantity total over all pages
-				quantityTotal = api
-					.column( 6 )
-					.data()
-					.reduce( function (a, b) {
-						return intVal(a) + intVal(b);
-					}, 0 );
-	 
-				// Quantity for current page
-				quantityFilteredTotal = api
-					.column( 6, { page: 'current'} )
-					.data()
-					.reduce( function (a, b) {
-						return intVal(a) + intVal(b);
-					}, 0 );
-				
-				// Unit price total over all pages
-				unitPriceTotal = api
-					.column( 7 )
-					.data()
-					.reduce( function (a, b) {
-						return intVal(a) + intVal(b);
-					}, 0 );
-				
-				// Unit price for current page
-				unitPriceFilteredTotal = api
-					.column( 7, { page: 'current'} )
-					.data()
-					.reduce( function (a, b) {
-						return intVal(a) + intVal(b);
-					}, 0 );
-					
-				// Full price total over all pages
-				fullPriceTotal = api
-					.column( 8 )
-					.data()
-					.reduce( function (a, b) {
-						return intVal(a) + intVal(b);
-					}, 0 );
-				
-				// Full price for current page
-				fullPriceFilteredTotal = api
-					.column( 8, { page: 'current'} )
-					.data()
-					.reduce( function (a, b) {
-						return intVal(a) + intVal(b);
-					}, 0 );
-	 
-				// Update footer columns
-				$( api.column( 6 ).footer() ).html(quantityFilteredTotal +' ('+ quantityTotal +' total)');
-				$( api.column( 7 ).footer() ).html(unitPriceFilteredTotal +' ('+ unitPriceTotal +' total)');
-				$( api.column( 8 ).footer() ).html(fullPriceFilteredTotal +' ('+ fullPriceTotal +' total)');
+
+// Quantity total over all pages
+quantityTotal = api
+    .column(7)
+    .data()
+    .reduce(function (a, b) {
+        return intVal(a) + intVal(b);
+    }, 0);
+
+// Quantity for current page
+quantityFilteredTotal = api
+    .column(7, {page: 'current'})
+    .data()
+    .reduce(function (a, b) {
+        return intVal(a) + intVal(b);
+    }, 0);
+
+// Unit price total over all pages
+unitPriceTotal = api
+    .column(8)
+    .data()
+    .reduce(function (a, b) {
+        return intVal(a) + intVal(b);
+    }, 0);
+
+// Unit price for current page
+unitPriceFilteredTotal = api
+    .column(8, {page: 'current'})
+    .data()
+    .reduce(function (a, b) {
+        return intVal(a) + intVal(b);
+    }, 0);
+
+// Full price total over all pages
+fullPriceTotal = api
+    .column(9)
+    .data()
+    .reduce(function (a, b) {
+        return intVal(a) + intVal(b);
+    }, 0);
+
+// Full price for current page
+fullPriceFilteredTotal = api
+    .column(9, {page: 'current'})
+    .data()
+    .reduce(function (a, b) {
+        return intVal(a) + intVal(b);
+    }, 0);
+
+// Update footer columns
+$(api.column(7).footer()).html(
+    quantityFilteredTotal + ' (' + quantityTotal + ' total)'
+);
+
+$(api.column(8).footer()).html(
+    unitPriceFilteredTotal + ' (' + unitPriceTotal + ' total)'
+);
+
+$(api.column(9).footer()).html(
+    fullPriceFilteredTotal + ' (' + fullPriceTotal + ' total)'
+);
+
 			}
 		});
 	});
@@ -814,58 +824,68 @@ function filteredPurchaseReportTableCreator(startDate, endDate, scriptPath, tabl
 								i : 0;
 					};
 		 
-					// Quantity total over all pages
-					quantityTotal = api
-						.column( 6 )
-						.data()
-						.reduce( function (a, b) {
-							return intVal(a) + intVal(b);
-						}, 0 );
-		 
-					// Quantity for current page
-					quantityFilteredTotal = api
-						.column( 6, { page: 'current'} )
-						.data()
-						.reduce( function (a, b) {
-							return intVal(a) + intVal(b);
-						}, 0 );
-					
-					// Unit price total over all pages
-					unitPriceTotal = api
-						.column( 7 )
-						.data()
-						.reduce( function (a, b) {
-							return intVal(a) + intVal(b);
-						}, 0 );
-					
-					// Unit price for current page
-					unitPriceFilteredTotal = api
-						.column( 7, { page: 'current'} )
-						.data()
-						.reduce( function (a, b) {
-							return intVal(a) + intVal(b);
-						}, 0 );
-					
-					// Full price total over all pages
-					fullPriceTotal = api
-						.column( 8 )
-						.data()
-						.reduce( function (a, b) {
-							return intVal(a) + intVal(b);
-						}, 0 );
-					
-					// Full price for current page
-					fullPriceFilteredTotal = api
-						.column( 8, { page: 'current'} )
-						.data()
-						.reduce( function (a, b) {
-							return intVal(a) + intVal(b);
-						}, 0 );
-		 
-					// Update footer columns
-					$( api.column( 6 ).footer() ).html(quantityFilteredTotal +' ('+ quantityTotal +' total)');
-					$( api.column( 7 ).footer() ).html(unitPriceFilteredTotal +' ('+ unitPriceTotal +' total)');
-					$( api.column( 8 ).footer() ).html(fullPriceFilteredTotal +' ('+ fullPriceTotal +' total)');
+
+// Quantity total over all pages
+quantityTotal = api
+    .column(7)
+    .data()
+    .reduce(function (a, b) {
+        return intVal(a) + intVal(b);
+    }, 0);
+
+// Quantity for current page
+quantityFilteredTotal = api
+    .column(7, {page: 'current'})
+    .data()
+    .reduce(function (a, b) {
+        return intVal(a) + intVal(b);
+    }, 0);
+
+// Unit price total over all pages
+unitPriceTotal = api
+    .column(8)
+    .data()
+    .reduce(function (a, b) {
+        return intVal(a) + intVal(b);
+    }, 0);
+
+// Unit price for current page
+unitPriceFilteredTotal = api
+    .column(8, {page: 'current'})
+    .data()
+    .reduce(function (a, b) {
+        return intVal(a) + intVal(b);
+    }, 0);
+
+// Full price total over all pages
+fullPriceTotal = api
+    .column(9)
+    .data()
+    .reduce(function (a, b) {
+        return intVal(a) + intVal(b);
+    }, 0);
+
+// Full price for current page
+fullPriceFilteredTotal = api
+    .column(9, {page: 'current'})
+    .data()
+    .reduce(function (a, b) {
+        return intVal(a) + intVal(b);
+    }, 0);
+
+// Update footer columns
+$(api.column(7).footer()).html(
+    quantityFilteredTotal + ' (' + quantityTotal + ' total)'
+);
+
+$(api.column(8).footer()).html(
+    unitPriceFilteredTotal + ' (' + unitPriceTotal + ' total)'
+);
+
+$(api.column(9).footer()).html(
+    fullPriceFilteredTotal + ' (' + fullPriceTotal + ' total)'
+);
+
 				}
 			});
 		}
@@ -1013,6 +1033,7 @@ function addPurchase() {
 	var purchaseDetailsQuantity = $('#purchaseDetailsQuantity').val();
 	var purchaseDetailsUnitPrice = $('#purchaseDetailsUnitPrice').val();
 	var purchaseDetailsVendorName = $('#purchaseDetailsVendorName').val();
+	var purchaseDetailsBranchID = $('#purchaseDetailsBranchID').val();
 	
 	$.ajax({
 		url: 'model/purchase/insertPurchase.php',
@@ -1024,6 +1045,7 @@ function addPurchase() {
 			purchaseDetailsQuantity:purchaseDetailsQuantity,
 			purchaseDetailsUnitPrice:purchaseDetailsUnitPrice,
 			purchaseDetailsVendorName:purchaseDetailsVendorName,
+			purchaseDetailsBranchID:purchaseDetailsBranchID,
 		},
 		success: function(data){
 			$('#purchaseDetailsMessage').fadeIn();
@@ -1410,6 +1432,7 @@ function getPurchaseDetailsToPopulate(){
 			$('#purchaseDetailsQuantity').val(data.quantity);
 			$('#purchaseDetailsUnitPrice').val(data.unitPrice);
 			$('#purchaseDetailsVendorName').val(data.vendorName).trigger("chosen:updated");
+			$('#purchaseDetailsVendorName').trigger('change', [data.branch_id]);
 		},
 		complete: function(){
 			calculateTotalInPurchaseTab();
@@ -1586,6 +1609,7 @@ function updatePurchase() {
 	var purchaseDetailsUnitPrice = $('#purchaseDetailsUnitPrice').val();
 	var purchaseDetailsPurchaseID = $('#purchaseDetailsPurchaseID').val();
 	var purchaseDetailsVendorName = $('#purchaseDetailsVendorName').val();
+	var purchaseDetailsBranchID = $('#purchaseDetailsBranchID').val();
 	
 	$.ajax({
 		url: 'model/purchase/updatePurchase.php',
@@ -1598,6 +1622,7 @@ function updatePurchase() {
 			purchaseDetailsUnitPrice:purchaseDetailsUnitPrice,
 			purchaseDetailsPurchaseID:purchaseDetailsPurchaseID,
 			purchaseDetailsVendorName:purchaseDetailsVendorName,
+			purchaseDetailsBranchID:purchaseDetailsBranchID,
 		},
 		success: function(data){
 			$('#purchaseDetailsMessage').fadeIn();

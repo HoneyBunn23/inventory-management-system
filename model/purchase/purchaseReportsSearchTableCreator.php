@@ -6,7 +6,12 @@
 	$qty = 0;
 	$totalPrice = 0;
 	
-	$purchaseDetailsSearchSql = 'SELECT * FROM purchase';
+	$purchaseDetailsSearchSql = 'SELECT
+    purchase.*,
+    branches.branch_name AS vendorBranch
+    FROM purchase
+    LEFT JOIN branches
+    ON purchase.branch_id = branches.branch_id';
 	$purchaseDetailsSearchStatement = $conn->prepare($purchaseDetailsSearchSql);
 	$purchaseDetailsSearchStatement->execute();
 
@@ -14,6 +19,7 @@
 				<thead>
 					<tr>
 						<th>Purchase ID</th>
+						<th>Vendor Branch</th>
 						<th>Item Number</th>
 						<th>Purchase Date</th>
 						<th>Item Name</th>
@@ -39,6 +45,7 @@
 						'<td>' . $row['itemName'] . '</td>' .
 						'<td>' . $row['vendorName'] . '</td>' .
 						'<td>' . $row['vendorID'] . '</td>' .
+						'<td>' . htmlspecialchars($row['vendorBranch'] ?? 'Not Assigned', ENT_QUOTES, 'UTF-8') . '</td>' .
 						'<td>' . $row['quantity'] . '</td>' .
 						'<td>' . $row['unitPrice'] . '</td>' .
 						'<td>' . $totalPrice . '</td>' .
@@ -51,6 +58,7 @@
 					<tfoot>
 						<tr>
 							<th>Total</th>
+							<th></th>
 							<th></th>
 							<th></th>
 							<th></th>
