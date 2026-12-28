@@ -182,6 +182,22 @@
 								?>
 							</select>
 						  </div>
+						  <!-- Vendor Branch Selection -->
+<div class="form-group col-md-4">
+    <label for="purchaseDetailsBranchID">
+        Vendor Branch
+    </label>
+
+    <select id="purchaseDetailsBranchID"
+            name="purchaseDetailsBranchID"
+            class="form-control">
+
+        <option value="">
+            -- Select Vendor Branch --
+        </option>
+
+    </select>
+</div>
 					  </div>
 					  <div class="form-row">
 						<div class="form-group col-md-2">
@@ -561,5 +577,120 @@
 <?php
 	require 'inc/footer.php';
 ?>
+<script>
+$(document).ready(function () {
+
+    let branchRequest = null;
+
+    function loadVendorBranches(selectedBranchID = '') {
+
+        let vendorID = $('#purchaseDetailsVendorName')
+            .find(':selected')
+            .attr('data-vendor-id');
+
+        let branchDropdown = $('#purchaseDetailsBranchID');
+
+        if (branchRequest) {
+            branchRequest.abort();
+        }
+
+        branchDropdown.empty();
+
+        branchDropdown.append(
+            new Option('-- Select Vendor Branch --', '')
+        );
+
+        if (!vendorID) {
+            branchDropdown.prop('disabled', false);
+            return;
+        }
+
+        branchDropdown.prop('disabled', true);
+
+        branchRequest = $.ajax({
+
+            url: 'model/vendor/getVendorBranches.php',
+
+            type: 'GET',
+
+            data: {
+                vendorID: vendorID
+            },
+
+            dataType: 'json',
+
+            success: function (branches) {
+
+                if (branches.length === 0) {
+
+                    branchDropdown.empty();
+
+                    branchDropdown.append(
+                        new Option('No active branches', '')
+                    );
+
+                } else {
+
+                    $.each(branches, function (index, branch) {
+
+                        branchDropdown.append(
+                            new Option(
+                                branch.branch_name,
+                                branch.branch_id
+                            )
+                        );
+
+                    });
+
+                }
+
+                if (selectedBranchID !== null &&
+                    selectedBranchID !== undefined) {
+
+                    branchDropdown.val(String(selectedBranchID));
+                }
+
+                branchDropdown.prop('disabled', false);
+            },
+
+            error: function (xhr, status) {
+
+                if (status === 'abort') {
+                    return;
+                }
+
+                branchDropdown.empty();
+
+                branchDropdown.append(
+                    new Option('Unable to load branches', '')
+                );
+
+                branchDropdown.prop('disabled', false);
+            }
+
+        });
+
+    }
+
+    $('#purchaseDetailsVendorName').on(
+        'change', function (event, selectedBranchID) {
+
+            loadVendorBranches(selectedBranchID ?? '');
+
+        }
+    );
+
+    $('#purchaseDetailsVendorName')
+        .closest('form')
+        .on('reset', function () {
+
+            setTimeout(loadVendorBranches, 0);
+
+        });
+
+    loadVendorBranches();
+
+});
+</script>
   </body>
 </html>

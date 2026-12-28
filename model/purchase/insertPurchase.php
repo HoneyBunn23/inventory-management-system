@@ -75,11 +75,88 @@
 				$vendorIDStatement->execute(['fullName' => $purchaseDetailsVendorName]);
 				$row = $vendorIDStatement->fetch(PDO::FETCH_ASSOC);
 				$vendorID = $row['vendorID'];
+
+// Retrieve the selected vendor branch
+$branchID = $_POST['purchaseDetailsBranchID'] ?? '';
+
+// Validate branch if selected
+if ($branchID !== '') {
+
+    $branchID = filter_var(
+        $branchID,
+        FILTER_VALIDATE_INT
+    );
+
+    if (!$branchID || $branchID < 1) {
+        echo '<div class="alert alert-danger">
+                Invalid vendor branch.
+              </div>';
+        exit();
+    }
+
+    $branchSql = "SELECT branch_id
+                  FROM branches
+                  WHERE branch_id = :branchID
+                  AND vendorID = :vendorID
+                  AND status = 'Active'";
+
+    $branchStatement = $conn->prepare($branchSql);
+
+    $branchStatement->execute([
+        'branchID' => $branchID,
+        'vendorID' => $vendorID
+    ]);
+
+    if (!$branchStatement->fetchColumn()) {
+
+        echo '<div class="alert alert-danger">
+                Invalid branch for the selected vendor.
+              </div>';
+
+        exit();
+    }
+
+} else {
+
+    $branchID = null;
+
+}
+
 				
 				// Item exits in the item table, therefore, start the inserting data to purchase table
-				$insertPurchaseSql = 'INSERT INTO purchase(itemNumber, purchaseDate, itemName, unitPrice, quantity, vendorName, vendorID) VALUES(:itemNumber, :purchaseDate, :itemName, :unitPrice, :quantity, :vendorName, :vendorID)';
+				
+$insertPurchaseSql = 'INSERT INTO purchase(
+    itemNumber,
+    purchaseDate,
+    itemName,
+    unitPrice,
+    quantity,
+    vendorName,
+    vendorID,
+    branch_id
+) VALUES(
+    :itemNumber,
+    :purchaseDate,
+    :itemName,
+    :unitPrice,
+    :quantity,
+    :vendorName,
+    :vendorID,
+    :branchID
+)';
+
 				$insertPurchaseStatement = $conn->prepare($insertPurchaseSql);
-				$insertPurchaseStatement->execute(['itemNumber' => $purchaseDetailsItemNumber, 'purchaseDate' => $purchaseDetailsPurchaseDate, 'itemName' => $purchaseDetailsItemName, 'unitPrice' => $purchaseDetailsUnitPrice, 'quantity' => $purchaseDetailsQuantity, 'vendorName' => $purchaseDetailsVendorName, 'vendorID' => $vendorID]);
+                $insertPurchaseStatement->execute([
+    'itemNumber' => $purchaseDetailsItemNumber,
+    'purchaseDate' => $purchaseDetailsPurchaseDate,
+    'itemName' => $purchaseDetailsItemName,
+    'unitPrice' => $purchaseDetailsUnitPrice,
+    'quantity' => $purchaseDetailsQuantity,
+    'vendorName' => $purchaseDetailsVendorName,
+    'vendorID' => $vendorID,
+    'branchID' => $branchID
+]);
+
 				
 				// Calculate the new stock value using the existing stock in item table
 				$row = $stockStatement->fetch(PDO::FETCH_ASSOC);

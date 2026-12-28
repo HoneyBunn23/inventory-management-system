@@ -73,7 +73,72 @@
 			$vendorIDStatement = $conn->prepare($vendorIDsql);
 			$vendorIDStatement->execute(['fullName' => $purchaseDetailsVendorName]);
 			$row = $vendorIDStatement->fetch(PDO::FETCH_ASSOC);
-			$vendorID = $row['vendorID'];
+			
+// Validate selected vendor
+if (!$row) {
+    echo '<div class="alert alert-danger">
+            Invalid vendor selected.
+          </div>';
+    exit();
+}
+
+$vendorID = $row['vendorID'];
+
+// Retrieve selected vendor branch
+if (!isset($_POST['purchaseDetailsBranchID'])) {
+    echo '<div class="alert alert-danger">
+            Vendor branch information is missing.
+          </div>';
+    exit();
+}
+
+$branchID = $_POST['purchaseDetailsBranchID'];
+
+// Validate the selected branch
+if ($branchID !== '') {
+
+    $branchID = filter_var(
+        $branchID,
+        FILTER_VALIDATE_INT
+    );
+
+    if (!$branchID || $branchID < 1) {
+
+        echo '<div class="alert alert-danger">
+                Invalid vendor branch.
+              </div>';
+
+        exit();
+    }
+
+    $branchSql = "SELECT branch_id
+                  FROM branches
+                  WHERE branch_id = :branchID
+                  AND vendorID = :vendorID
+                  AND status = 'Active'";
+
+    $branchStatement = $conn->prepare($branchSql);
+
+    $branchStatement->execute([
+        'branchID' => $branchID,
+        'vendorID' => $vendorID
+    ]);
+
+    if (!$branchStatement->fetchColumn()) {
+
+        echo '<div class="alert alert-danger">
+                Invalid branch for the selected vendor.
+              </div>';
+
+        exit();
+    }
+
+} else {
+
+    $branchID = null;
+
+}
+
 			
 			if($originalPurchaseQuantityStatement->rowCount() > 0){
 				
@@ -128,10 +193,31 @@
 					$previousItemStockUpdateStatement->execute(['stock' => $previousItemNewStock, 'itemNumber' => $originalOrderItemNumber]);
 					
 					// Finally UPDATE the purchase table for new item
-					$updatePurchaseDetailsSql = 'UPDATE purchase SET itemNumber = :itemNumber, purchaseDate = :purchaseDate, itemName = :itemName, unitPrice = :unitPrice, quantity = :quantity, vendorName = :vendorName, vendorID = :vendorID WHERE purchaseID = :purchaseID';
-					$updatePurchaseDetailsStatement = $conn->prepare($updatePurchaseDetailsSql);
-					$updatePurchaseDetailsStatement->execute(['itemNumber' => $purchaseDetailsItemNumber, 'purchaseDate' => $purchaseDetailsPurchaseDate, 'itemName' => $purchaseDetailsItemName, 'unitPrice' => $purchaseDetailsUnitPrice, 'quantity' => $purchaseDetailsQuantity, 'vendorName' => $purchaseDetailsVendorName, 'vendorID' => $vendorID, 'purchaseID' => $purchaseDetailsPurchaseID]);
 					
+$updatePurchaseDetailsSql = 'UPDATE purchase SET
+    itemNumber = :itemNumber,
+    purchaseDate = :purchaseDate,
+    itemName = :itemName,
+    unitPrice = :unitPrice,
+    quantity = :quantity,
+    vendorName = :vendorName,
+    vendorID = :vendorID,
+    branch_id = :branchID
+    WHERE purchaseID = :purchaseID';
+
+$updatePurchaseDetailsStatement = $conn->prepare($updatePurchaseDetailsSql);
+
+$updatePurchaseDetailsStatement->execute([
+    'itemNumber' => $purchaseDetailsItemNumber,
+    'purchaseDate' => $purchaseDetailsPurchaseDate,
+    'itemName' => $purchaseDetailsItemName,
+    'unitPrice' => $purchaseDetailsUnitPrice,
+    'quantity' => $purchaseDetailsQuantity,
+    'vendorName' => $purchaseDetailsVendorName,
+    'vendorID' => $vendorID,
+    'branchID' => $branchID,
+    'purchaseID' => $purchaseDetailsPurchaseID
+]);					
 					echo '<div class="alert alert-success"><button type="button" class="close" data-dismiss="alert">&times;</button>Purchase details added to database and stock values updated.</div>';
 					exit();
 					
@@ -158,10 +244,26 @@
 						$updateStockStatement->execute(['stock' => $newStock, 'itemNumber' => $purchaseDetailsItemNumber]);
 						
 						// Next, update the purchase table
-						$updatePurchaseDetailsSql = 'UPDATE purchase SET purchaseDate = :purchaseDate, unitPrice = :unitPrice, quantity = :quantity, vendorName = :vendorName, vendorID = :vendorID WHERE purchaseID = :purchaseID';
-						$updatePurchaseDetailsStatement = $conn->prepare($updatePurchaseDetailsSql);
-						$updatePurchaseDetailsStatement->execute(['purchaseDate' => $purchaseDetailsPurchaseDate, 'unitPrice' => $purchaseDetailsUnitPrice, 'quantity' => $purchaseDetailsQuantity, 'vendorName' => $purchaseDetailsVendorName, 'vendorID' => $vendorID, 'purchaseID' => $purchaseDetailsPurchaseID]);
-						
+$updatePurchaseDetailsSql = 'UPDATE purchase SET
+    purchaseDate = :purchaseDate,
+    unitPrice = :unitPrice,
+    quantity = :quantity,
+    vendorName = :vendorName,
+    vendorID = :vendorID,
+    branch_id = :branchID
+    WHERE purchaseID = :purchaseID';
+
+$updatePurchaseDetailsStatement = $conn->prepare($updatePurchaseDetailsSql);
+
+$updatePurchaseDetailsStatement->execute([
+    'purchaseDate' => $purchaseDetailsPurchaseDate,
+    'unitPrice' => $purchaseDetailsUnitPrice,
+    'quantity' => $purchaseDetailsQuantity,
+    'vendorName' => $purchaseDetailsVendorName,
+    'vendorID' => $vendorID,
+    'branchID' => $branchID,
+    'purchaseID' => $purchaseDetailsPurchaseID
+]);					
 						echo '<div class="alert alert-success"><button type="button" class="close" data-dismiss="alert">&times;</button>Purchase details added to database and stock values updated.</div>';
 						exit();
 						
